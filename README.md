@@ -1,6 +1,6 @@
 # Projeto 0 — Catálogo de Filmes (CRUD na Aiven + Terraform)
 
-**Equipe:** Equipe 01
+**Equipe:** Eduardo da Silva Conceição Costa , Breno foizer , Mateus Cruz
 **Tema:** Catálogo de Filmes
 **URL da Aplicação:** [https://av3-devops.onrender.com](https://av3-devops.onrender.com)
 
