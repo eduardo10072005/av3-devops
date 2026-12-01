@@ -32,7 +32,8 @@ def editar(item_id):
     item = db.buscar(item_id)
     if item is None:
         abort(404)
-    return render_template("editar.html", item=item)
+    # Passamos a variável como 'filme' para o template HTML
+    return render_template("editar.html", filme=item)
 
 @app.route("/itens/<int:item_id>", methods=["POST"])
 def atualizar(item_id):
