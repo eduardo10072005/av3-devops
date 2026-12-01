@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editar Filme #{{ item.id }}</title>
+  <title>Editar Filme #{{ filme.id }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <h1>Editar Filme #{{ item.id }}</h1>
-    <form method="post" action="{{ url_for('atualizar', item_id=item.id) }}" class="card">
-      <label>Título <input name="titulo" required maxlength="120" value="{{ item.titulo }}"></label>
-      <label>Ano <input type="number" name="ano" required min="1900" max="2100" value="{{ item.ano }}"></label>
-      <label>Gênero <input name="genero" required maxlength="50" value="{{ item.genero }}"></label>
+    <h1>Editar Filme #{{ filme.id }}</h1>
+    <form method="post" action="{{ url_for('atualizar', item_id=filme.id) }}" class="card">
+      <label>Título <input name="titulo" required maxlength="120" value="{{ filme.titulo }}"></label>
+      <label>Ano <input type="number" name="ano" required min="1900" max="2100" value="{{ filme.ano }}"></label>
+      <label>Gênero <input name="genero" required maxlength="50" value="{{ filme.genero }}"></label>
       <label>Assistido 
         <select name="assistido" required>
-          <option value="Sim" {% if item.assistido == 'Sim' %}selected{% endif %}>Sim</option>
-          <option value="Não" {% if item.assistido == 'Não' %}selected{% endif %}>Não</option>
+          <option value="Sim" {% if filme.assistido == 'Sim' %}selected{% endif %}>Sim</option>
+          <option value="Não" {% if filme.assistido == 'Não' %}selected{% endif %}>Não</option>
         </select>
       </label>
       <button type="submit">Salvar Alterações</button>
