@@ -2,7 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 01/12/2026
-- **Equipe:** Equipe 01 (Catálogo de Filmes)
+- **Tema:** Catálogo de Filmes
 
 ## Contexto
 A aplicação CRUD (Catálogo de Filmes) precisa armazenar os dados de forma confiável. A equipe tem um prazo curto e uma restrição forte: não pode instalar nada localmente, e todos os recursos devem usar o plano gratuito sem cartão de crédito. Precisamos de um banco de dados que seja acessível pela nuvem e que não exija horas de configuração manual.
