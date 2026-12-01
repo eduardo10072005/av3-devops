@@ -1,157 +1,76 @@
-# av3-devops
+# Projeto 0 — Catálogo de Filmes (CRUD na Aiven + Terraform)
 
-# Projeto 0 — CRUD sobre PostgreSQL gerenciado (Aiven + Terraform)
+**Equipe:** Equipe 01
+**Tema:** Catálogo de Filmes
+**URL da Aplicação:** [https://av3-devops.onrender.com](https://av3-devops.onrender.com)
 
-Repositório-modelo da turma. A equipe usa este código como ponto de partida,
-adapta o tema e entrega até **04/12/2026**. O enunciado completo, a rubrica e
-o roteiro semanal estão no documento do projeto, fornecido pelo professor.
+## Sobre o Projeto
+Esta é uma aplicação CRUD (Create, Read, Update, Delete) para gerenciar um catálogo de filmes. A aplicação foi construída em Flask (Python) e utiliza um banco de dados PostgreSQL gerenciado na Aiven. Toda a infraestrutura é provisionada como código (IaC) usando Terraform e executada através de pipelines do GitHub Actions.
 
-Tudo roda pelo navegador: você edita no GitHub e o Terraform roda no GitHub
-Actions. Nada é instalado no seu computador.
+- **GitHub:** Armazena o código e os segredos (Secrets).
+- **GitHub Actions:** Roda os testes, executa o Terraform (com aprovação manual) e faz o deploy no Render.
+- **Aiven:** Hospeda o banco de dados PostgreSQL (Plano Free).
+- **Render:** Hospeda a aplicação Flask em produção.
 
-## O que há aqui
+## Estrutura do Repositório
 
-```
-.
-├── terraform/                 # Infraestrutura na Aiven
-│   ├── main.tf                # provider, serviço PostgreSQL, database e usuário
-│   ├── variables.tf           # entradas (sem valores sensíveis)
-│   ├── outputs.tf             # saídas (a URI é sensível)
-│   └── backend.tf             # state remoto (veja a seção "State remoto")
-├── app/                       # Aplicação Flask (CRUD) e testes
-│   ├── app.py  db.py          # rotas e acesso ao banco
-│   ├── templates/  static/
-│   ├── tests/test_app.py
-│   ├── Dockerfile  requirements.txt  .env.example
-├── .github/workflows/
-│   ├── terraform-plan.yml     # pull request: fmt, validate, plan
-│   ├── terraform-apply.yml    # main: apply, só após aprovação
-│   ├── terraform-destroy.yml  # manual: remove tudo
-│   └── app-ci-cd.yml          # testes, deploy no Render, health check
-├── docs/
-│   ├── adr-001.md             # modelo do ADR (a equipe preenche)
-│   └── arquitetura.md         # diagrama (a equipe revisa e completa)
-└── CHECKLIST.md               # critérios de aceite para marcar antes de entregar
-```
+├── terraform/ # Infraestrutura na Aiven
+├── app/ # Aplicação Flask (CRUD) e testes
+│ ├── app.py db.py # rotas e acesso ao banco
+│ ├── templates/ static/
+│ └── tests/test_app.py
+├── .github/workflows/ # Pipelines de CI/CD
+├── docs/ # Documentação (ADR e Arquitetura)
+└── CHECKLIST.md # Critérios de aceite
 
-## Passo a passo
 
-### 1. Criar o repositório da equipe
-Na página do repositório-modelo, clique em **Use this template → Create a new
-repository**. Prefira repositório **público**: o *Required reviewers* dos
-Environments (passo 5) só funciona em repositório privado nos planos pagos, e
-repositórios públicos não têm limite de minutos do Actions.
+## Como Reproduzir o Projeto (Passo a Passo)
 
-### 2. Aiven: conta, projeto e token
-1. Crie a conta em [aiven.io](https://aiven.io) e um **Project**. Anote o nome.
-2. Em **User information → Authentication tokens**, gere um **API token**.
-3. Descubra os valores exatos que o Terraform vai usar: na tela de criar
-   serviço PostgreSQL, anote o **nome do plano gratuito** e o **nome da
-   nuvem/região** (por exemplo `google-southamerica-east1`). Não confirme a
-   criação por lá; o Terraform fará isso.
+### 1. Pré-requisitos
+- Conta no GitHub (repositório público).
+- Conta na Aiven (plano gratuito, sem cartão).
+- Conta no GitLab (para o state remoto).
+- Conta no Render (plano gratuito).
 
-### 3. State remoto (GitLab, conta gratuita)
-O state do Terraform precisa sobreviver entre as execuções do pipeline. Sem
-isso, o segundo `apply` tenta recriar o banco e falha. Este modelo usa o
-estado gerenciado do GitLab (o professor pode indicar outro backend; nesse
-caso, só `terraform/backend.tf` e as variáveis `TF_HTTP_*` dos workflows mudam).
+### 2. Configurar a Aiven e o GitLab
+1.  **Aiven:** Crie um projeto e gere um **API Token**. Anote o nome do plano gratuito (ex: `Free-1-1gb`) e a região (ex: `do-nyc`).
+2.  **GitLab:** Crie um projeto vazio e anote o **Project ID**. Gere um **Access Token** com escopo `api`.
 
-1. Crie uma conta em [gitlab.com](https://gitlab.com) e um projeto vazio
-   (**New project → Create blank project**). Anote o **Project ID**
-   (Settings → General).
-2. Em **User settings → Access tokens**, crie um token com o escopo `api`.
-3. Monte o endereço do state (o último trecho é um nome livre, por exemplo
-   `equipe-01`):
-   `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/equipe-01`
+### 3. Configurar o GitHub
+Vá em **Settings → Secrets and variables → Actions**:
 
-### 4. Secrets e variáveis no GitHub
-Em **Settings → Secrets and variables → Actions**:
+**Secrets:**
+- `AIVEN_API_TOKEN`: Token da Aiven.
+- `AIVEN_PROJECT`: Nome do projeto na Aiven.
+- `TF_STATE_ADDRESS`: `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/equipe-01`
+- `TF_STATE_USERNAME`: Seu usuário do GitLab.
+- `TF_STATE_PASSWORD`: Token do GitLab.
+- `RENDER_DEPLOY_HOOK_URL`: Deploy hook do Render.
+- `APP_HEALTHCHECK_URL`: URL pública do app no Render.
 
-**Aba Secrets**
+**Variables:**
+- `PG_PLAN`: `Free-1-1gb` (ou o nome exato do plano).
+- `CLOUD_NAME`: `do-nyc` (ou a região exata).
+- `SERVICE_NAME`: `equipe-01-pg`.
 
-| Secret | Valor |
-|---|---|
-| `AIVEN_API_TOKEN` | Token da Aiven (passo 2) |
-| `AIVEN_PROJECT` | Nome do projeto na Aiven |
-| `TF_STATE_ADDRESS` | Endereço do state (passo 3) |
-| `TF_STATE_USERNAME` | Seu usuário do GitLab |
-| `TF_STATE_PASSWORD` | O token do GitLab |
-| `RENDER_DEPLOY_HOOK_URL` | Deploy hook do Render (passo 7) |
-| `APP_HEALTHCHECK_URL` | URL pública do app, sem barra no fim (passo 7) |
+### 4. Criar o Environment de Aprovação
+Em **Settings → Environments**, crie `production` e marque **Required reviewers** com o seu usuário.
 
-**Aba Variables** (não são sensíveis)
+### 5. Criar o Banco (Checkpoint 1)
+Aba **Actions → Terraform - Apply → Run workflow**. Aprove o job quando o GitHub pedir.
 
-| Variable | Valor |
-|---|---|
-| `PG_PLAN` | Nome do plano **gratuito** do PostgreSQL (passo 2) |
-| `CLOUD_NAME` | Nuvem/região (passo 2) |
-| `SERVICE_NAME` | `equipe-<número>-pg`, por exemplo `equipe-01-pg` |
+### 6. Publicar no Render (Checkpoint 2)
+1.  Crie um **Web Service** apontando para o repositório.
+2.  **Language:** Docker, **Root Directory:** `app`.
+3.  **Environment Variable:** `AIVEN_DB_URL` (URI do banco da Aiven, trocando `defaultdb` por `appdb`).
+4.  **Health Check Path:** `/healthz`.
+5.  Desative o Auto-Deploy (o deploy será feito pelo GitHub Actions).
 
-### 5. Environment com aprovação
-Em **Settings → Environments → New environment**, crie `production` e marque
-**Required reviewers** com pelo menos um colega. É isso que impede o `apply`
-de rodar sem aprovação.
+## Decisões de Arquitetura
+- **ADR-001:** Utilização do PostgreSQL gerenciado na Aiven em vez de um banco auto-gerenciado, visando reduzir a carga operacional e atender à restrição de custo zero. (Detalhes em `docs/adr-001.md`).
 
-### 6. Criar o banco
-1. Aba **Actions → Terraform - Apply (main, com aprovação) → Run workflow**.
-2. Aprove o job quando o GitHub pedir (botão **Review deployments**).
-3. Acompanhe o resultado e confira o serviço no console da Aiven. Esse é o
-   **checkpoint 1**: tire um print do console e guarde o link da execução.
+## Testes
+Os testes automatizados são executados via GitHub Actions a cada push na branch `main`. Eles sobem um PostgreSQL de teste e validam as operações de CRUD e o endpoint `/healthz`.
 
-### 7. Publicar a aplicação no Render
-1. Crie conta em [render.com](https://render.com).
-2. **New → Web Service**, aponte para o repositório, **Language: Docker**,
-   **Root Directory: `app`**.
-3. Em **Environment**, crie `AIVEN_DB_URL`. Copie a URI do serviço no console
-   da Aiven (Overview → Service URI) e troque `defaultdb` por `appdb`
-   (o valor da variável `database_name`).
-4. Em **Settings**, informe **Health Check Path: `/healthz`** e desative o
-   **Auto-Deploy** (o deploy passa a ser feito pelo pipeline).
-5. Copie o **Deploy Hook** e cole no secret `RENDER_DEPLOY_HOOK_URL`; cole a
-   URL pública do serviço em `APP_HEALTHCHECK_URL`.
-
-### 8. Trabalhar com pull requests
-- Mudanças em `terraform/**`: abra um pull request. O workflow **Terraform -
-  Plan** roda `fmt`, `validate` e `plan`, e mostra o plano no resumo da
-  execução. Depois do merge na `main`, o **Apply** pede aprovação.
-- Mudanças em `app/**`: o workflow **App - Testes e deploy** sobe um PostgreSQL
-  de teste, roda lint e testes e, na `main`, faz o deploy e o health check.
-
-### 9. Destruir tudo (depois da nota)
-**Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR`
-e aprove. Teste isso antes da entrega para provar que funciona.
-
-## O que a equipe deve adaptar
-
-- **Tema da aplicação:** troque `titulo` e `descricao` pelos campos do seu tema
-  em `app/db.py` e nos templates, e atualize os testes.
-- **Nome do serviço** (`SERVICE_NAME`) e do database (`database_name`).
-- **`docs/adr-001.md`:** escreva a decisão e compare ao menos duas alternativas.
-- **`docs/arquitetura.md`:** revise o diagrama e acrescente o que sua equipe mudou.
-- **Este README:** ao final, ele deve permitir que outra equipe reproduza o
-  projeto em menos de 1 hora.
-
-## Observações importantes
-
-- **Usuário da aplicação:** no PostgreSQL 15 ou superior, um usuário novo não
-  pode criar tabelas no schema `public`. Por isso a aplicação conecta com o
-  usuário administrador do serviço (`avnadmin`), como na URI do passo 7. O
-  usuário criado pelo Terraform (`aiven_pg_user`) serve para praticar gestão de
-  acesso; conceder privilégios a ele é um desafio extra, que exige SQL
-  (`GRANT`) além do Terraform.
-- **Serviço gratuito desligado:** a Aiven pode desligar serviços gratuitos sem
-  uso. Se o banco sumir, ligue-o de novo no console e repita o teste.
-- **Segredo vazou?** Revogue o token na hora, gere outro e corrija o código.
-  Nunca commite `.env`, `*.tfvars` ou state.
-
-## Problemas comuns
-
-| Sintoma | Causa provável | O que fazer |
-|---|---|---|
-| A aba Actions não lista os workflows | Arquivos fora de `.github/workflows` ou repositório errado | Conferir o caminho e o repositório aberto |
-| Execução em "Queued" por muito tempo | Fila do GitHub ou limite de minutos de repositório privado | Aguardar alguns minutos; se persistir, usar repositório público |
-| `terraform init` falha no backend | Secret `TF_STATE_*` vazio ou token sem escopo `api` | Conferir o endereço, o usuário e o token do GitLab |
-| Erro de plano inválido | Nome do plano gratuito diferente | Copiar o nome exato do console para `PG_PLAN` |
-| "Already exists" no `apply` | State não foi guardado | Revisar o passo 3 |
-| O job de apply nunca começa | Aguardando aprovação do Environment | Abrir a execução e clicar em **Review deployments** |
-| O app não conecta | URI incompleta ou com `defaultdb` | Usar a URI completa, com `appdb` e `sslmode=require` |
+## Como Destruir a Infraestrutura
+Após a avaliação, vá em **Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR` e aprove.
