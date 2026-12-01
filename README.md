@@ -1,4 +1,4 @@
-# Projeto 0 — Catálogo de Filmes (CRUD na Aiven + Terraform)
+# Projeto AV3 — Catálogo de Filmes (CRUD na Aiven + Terraform)
 
 **Equipe:** Eduardo da Silva Conceição Costa , Breno foizer , Mateus Cruz
 **Tema:** Catálogo de Filmes
